@@ -138,10 +138,6 @@ Each floor card is 66px: the night-office tile (54x40, as above) inside a notche
 - **Look of a clash:** a lightning bolt (5 rectangles) blinking over the pet's head, red `#ff5370` for a file clash and amber `#f9b84a` for a folder clash; the name pill turns that color and reads `clash: <file>` (plus `+N`) or `same folder`; a dotted line of 4px squares every 10px, blinking at different rates, joins each clashing pair on the floor; the tooltip lists the files.
 - **Hire:** a 14px pixel `+` in the header plaque toggles a framed form (same notched frame): ticket input, repo input (default: the space's folder, else the focused pane's), five program chips (claude, codex, opencode, agy, hermes; they wrap) and Hire / Cancel buttons. Hire validates the ticket (`^[A-Za-z0-9][A-Za-z0-9._/-]*$`, no `..`, no trailing `/` or `.lock`), finds the repo's top, makes `<top>/../.worktrees/<repo>-<ticket with / as ->` with `git worktree add -b <ticket>` (or without `-b` when the branch exists; an existing worktree at that path is reused), then runs `tab.new { name: ticket, folder, argv: [program], space: <shown space> }`. Errors show in red inside the form. The command `company-agents.hire` opens the form too (bind it to a key).
 
-## Update notice
-
-`company-agents` checks published GitHub Releases on startup and every six hours. The **Changelog** shows release notes from the installed version through the available tag, and notes from the last in-app update are saved for offline viewing. Clicking the update pill or running `company-agents.update` downloads the tagged commit in the background. The updater saves the installed version after the writes finish, resumes an interrupted install after a mod reload, and clears expired update state.
-
 ## Built from
 
 - **The layout** (`layouts/pixel-hq.json`): a root `row` with `theme: "pixel-hq"`, `padding: 8`, `gap: 8`, `background: #11111b`,

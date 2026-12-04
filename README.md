@@ -109,16 +109,6 @@ then pick **pixel-hq** in Settings > Look. It brings its own **pixel-hq** theme,
 Mods are trusted code and Herdr does not sandbox them. This repo is about 4,200 lines of JavaScript. The only programs it runs are local helpers
 (`mkdir`, `cp`, `open`, `git` to see what each desk changed and to make worktrees when you hire, and Chrome/ImageMagick when you convert an animated picture in the figures editor). The one thing it writes outside its own folders is the OpenCode status plugin described below (only if OpenCode is installed, once, never overwriting). It only talks to GitHub: the update check reads public release metadata, and pressing **Update now** downloads this repo's files (see "Update"). Nothing about you is sent. Read it before you install it.
 
-## Update
-
-Herdr installs a shared layout as a plain copy. When a new release is published, click the update in the status bar. Pixel HQ downloads the tagged commit from GitHub and overwrites the installed Pixel HQ files that changed. Click **Changelog** to see the release notes for your upgrade. Older updaters receive a one-time migration through the existing update button. You can also ask an agent:
-
-> Read ~/.config/herdr-app/AGENTS.md, then update my Pixel HQ layout to the latest version from herdr.dev/layouts/bnhan2710/pixel-hq. Overwriting my installed pixel-hq files is intended; keep my other layouts and mods.
-
-(Say "update": an agent never overwrites existing files unless you tell it to.) Then quit and reopen Herdr once if the window does not refresh.
-
-What an update overwrites, and how to go back, is in [UPDATE.md](UPDATE.md).
-
 ## Papers on the desk
 
 As an agent's context fills up, a pile of paper grows on its desk: one sheet per 10%, and past 80% the top sheets turn pink (past 95% the pile trembles). The same percentage feeds the HP bar (see "HP and SP vitals" above). Hover it for the exact percentage. **Click the pile, then click it again within 6 seconds**, and Pixel HQ sends the agent `/compact`, which already summarizes the conversation and swaps the history for that summary. It only does this when the agent is idle: a working agent answers "busy: wait for it", a blocked one "answer it first". The first click just arms it and says so on the nameplate.
@@ -160,10 +150,6 @@ Herdr does not know how full an agent's context is, so each agent has its own wa
 ## OpenCode in the office
 
 Herdr only counts a program as an agent when it reports a status. Claude Code does, and so does OpenCode from 2.0.29 on. OpenCode 1.x does not, so on its own an OpenCode 1.x pane would get its pet in the header but no desk in the office. The first time the layout runs, if OpenCode is installed, it adds one small plugin ([`opencode-status.js`](mods/company-agents/opencode-status.js)) to OpenCode's plugins folder (`~/.config/opencode/plugins/`) that reports the status on 1.x and stays quiet on 2.x. The same run also adds [`opencode-hp/`](mods/company-agents/opencode-hp/) there, a TUI plugin (a directory package) that keeps the desk's HP bar in step with the context window on both 1.x and 2.x; every running TUI picks it up within seconds. The status plugin shows a note in the office; restart OpenCode once and OpenCode gets its desk. Neither plugin ever overwrites someone else's file, and each installs once only: delete the plugin file (or the folder) to remove it for good. The one exception is Pixel HQ's own first plugin, which OpenCode 2.x refuses to load ("1 plugin failed"): if that copy is there, it is replaced once with the current one. This works on macOS and Linux; Windows is supported through PowerShell but has not been tested on a real Windows machine yet, so please open an issue if OpenCode does not show up there.
-
-## Update notices
-
-Pixel HQ checks public GitHub Releases at startup and every six hours. Publishing a GitHub Release for a version tag makes the update available. The status bar shows the version range and the changelog uses the release notes for that range.
 
 ## Make it yours
 

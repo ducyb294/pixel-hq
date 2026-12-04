@@ -2,13 +2,12 @@
 // A viewed done agent stays in Done until left.
 
 import { View, div, svg, image } from "gpui-kit";
-import { v_flex, h_flex, InputState, Input, TextView } from "gpui-base";
+import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, run, theme, shared, setShared, setAgentOrder, settings, openOverlay, closeOverlay, props, window, layout, appHome, exec, readTextFile, writeTextFile, nextCommand, hc, knownAgents, checking } from "herdr";
 import { figureFor, load } from "./figures.js";
 import { agentOf, speciesOf, duckWidth, duckMood, mood, DUCK_CENTER, IDLE_SNOOZE, IDLE_URGE } from "./duck.js";
 import { scene, sceneLayout, yHorizon } from "./scene.js";
 import { Editor } from "./editor.js";
-import { checkPixelHqUpdate, executePixelHqUpdate, getPixelHqChangelog, readInstalledRelease, restorePixelHqUpdate } from "./updater.js";
 import { snapshot, clashes, hire, agentTaskArgv } from "./crew.js";
 
 // The figure editor, as a dialog; `space` opens it on that space's pick.
@@ -316,19 +315,6 @@ const agyTranscriptVitals = async (cwd, machine) => {
 
 export default class Agents extends View {
   init(_props, cx) {
-    if (props()?.changelog) {
-      cx.spawn(async (cx) => {
-        this.installedRelease = await readInstalledRelease();
-        cx.notify();
-      });
-      // Opened by the status bar's update pill. Writing main.js reloads this module and
-      // re-runs init, so pick up an interrupted install instead of starting over.
-      if (props()?.update) cx.spawn(async (cx) => {
-        if (shared("pixel-hq.updating")) await restorePixelHqUpdate(cx);
-        else if (shared("pixel-hq.new-version")) await executePixelHqUpdate(cx);
-      });
-      return;
-    }
     if (props()?.needsYou || props()?.workload || props()?.today) return;
     if (props()?.sortMenu) return;
     if (props()?.figures) { this.editor = new Editor(cx); return; }
@@ -380,7 +366,7 @@ export default class Agents extends View {
     this.scanCodex(cx);
     cx.timer.every(8000, (cx) => this.scanCodex(cx));
     // `company-agents.hire` (a key binding, or herdr-app do) opens the hire form.
-    cx.spawn(async (cx) => { for (;;) { const c = await nextCommand(); if (c === "hire") this.openHire(cx); if (c === "update") this.runUpdate(cx); if (c === "changelog") this.openChangelog(); if (c === "needsYou") this.openNeedsYou(); } });
+    cx.spawn(async (cx) => { for (;;) { const c = await nextCommand(); if (c === "hire") this.openHire(cx); if (c === "needsYou") this.openNeedsYou(); } });
     // OpenCode 1.x does not report a status by itself, so without help it never gets a desk. Once, if OpenCode is installed, drop its
     // status plugin (this mod's opencode-status.js) into OpenCode's plugins folder. Only ever replaces Pixel HQ's own older copy;
     // deleting the file removes it for good.
@@ -405,11 +391,6 @@ export default class Agents extends View {
     this.setupHermes(cx);
     this.announceHermes(cx);
     cx.timer.every(5000, (cx) => this.announceHermes(cx));
-    if (!checking()) cx.spawn(async (cx) => {
-      await restorePixelHqUpdate(cx);
-      await checkPixelHqUpdate(true);
-    });
-    cx.timer.every(6 * 3600 * 1000, (cx) => checkPixelHqUpdate(true).then(() => cx.notify()).catch(() => {}));
     // Now and then (every 14 to 32 s) one idle pet steps out beside its desk for about 3.6 s, then comes back.
     this.out = null;
     this.breakerList = [];
@@ -1212,38 +1193,6 @@ export default class Agents extends View {
     cx.notify();
   }
 
-  runUpdate(cx) {
-    cx.spawn((cx) => executePixelHqUpdate(cx));
-  }
-
-  openChangelog() {
-    openOverlay({ mod: "company-agents", kind: "dialog", frame: "none", width: 0.62, height: 0.84, props: { changelog: true } });
-  }
-
-  changelog(t) {
-    const log = getPixelHqChangelog(this.installedRelease, shared("pixel-hq.new-version"), shared("pixel-hq.updated"));
-    const entries = log?.entries ?? [];
-    return div().id("changelog").relative().size_full()
-      .children(box(t.raised, t.chrome, t.surface))
-      .child(v_flex().relative().size_full()
-        .child(h_flex().flex_none().items_center().justify_between().gap(16).px(24).py(18)
-          .border_b(1).border_color(t.raised).font_family("JetBrains Mono")
-          .child(v_flex().gap(6)
-            .child(div().font_bold().text_size(15).text_color(t.foreground).child("PIXEL HQ CHANGELOG"))
-            .child(div().font_bold().text_size(12).text_color(t.accent).child(log?.label ?? "Loading release notes…")))
-          .child(div().id("changelog-close").cursor_pointer().px(10).py(6).text_size(11).text_color(t.muted)
-            .hover(s => s.bg(t.hover)).on_click(() => closeOverlay(props()?.overlay)).child("CLOSE")))
-        .child(v_flex().id("changelog-entries").flex_1().min_h(0).overflow_y_scrollbar().items_center().p(24)
-          .child(v_flex().w_full().max_w(880).gap(16)
-            .when(Boolean(log && !entries.length), el =>
-              el.child(div().text_size(12).text_color(t.muted).child("No release notes published for this update.")))
-            .children(entries.map(({ version, notes }) =>
-              v_flex().flex_none().gap(10).p(16).border_1().border_color(t.raised)
-                .when(entries.length > 1, el => el.child(div().font_bold().text_size(12).text_color(t.accent).child(`v${version}`)))
-                .child(TextView.markdown(`release-notes-${version}`, notes || "No release notes published.").raw_html(false).scrollable(false))
-            )))));
-  }
-
   // The paper pile on a desk: the first click arms it, the second (within 6 s) sends the agent /compact (which already summarizes).
   // Only when the agent is idle, so nothing is typed into a busy terminal.
   pileClick(a, cx) {
@@ -1541,15 +1490,10 @@ export default class Agents extends View {
   render(cx) {
     const t = theme();
     if (props()?.sortMenu) return this.sortMenu(t);
-    if (props()?.changelog) return this.changelog(t);
     if (props()?.needsYou) return this.needsYou(t);
     if (props()?.workload) return this.workloadView(t);
     if (props()?.today) return this.todayView(t);
     if (this.editor) return this.editor.render(cx);
-    const dismissed = shared("pixel-hq.dismissed-version") || localStorage.getItem("upd-dismissed");
-    if (this.update && dismissed === String(this.update.version)) {
-      this.update = null;
-    }
     const collapsed = narrow();
     const sort = sortOf();
     let list = agents();

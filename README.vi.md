@@ -106,16 +106,6 @@ sau đó chọn **pixel-hq** trong Settings > Look. Layout tự mang theme **pix
 Mod là code được tin cậy và Herdr không chạy chúng trong sandbox. Repo này có khoảng 4.200 dòng JavaScript. Các chương trình duy nhất nó chạy là các công cụ cục bộ
 (`mkdir`, `cp`, `open`, `git` để xem mỗi bàn đã sửa gì và tạo worktree khi bạn thuê staff, và Chrome/ImageMagick khi bạn chuyển đổi ảnh động trong trình chỉnh figures). Điều duy nhất nó ghi ra ngoài thư mục của mình là plugin trạng thái OpenCode ở mục bên dưới (chỉ khi máy có OpenCode, một lần, không ghi đè). Nó chỉ kết nối tới GitHub: phần kiểm tra cập nhật đọc thông tin phát hành công khai, còn khi bạn bấm **Update now** thì nó tải các file của repo này (xem "Cập nhật"). Nó không gửi gì về bạn. Hãy đọc code trước khi cài.
 
-## Cập nhật
-
-Herdr cài layout chia sẻ dưới dạng bản sao thường. Khi có bản phát hành mới, bấm thông báo cập nhật trên thanh trạng thái. Pixel HQ tải đúng commit của tag trên GitHub và ghi đè các file Pixel HQ có thay đổi. Bấm **Changelog** để xem những gì thay đổi giữa bản đang cài và bản mới. Bản updater cũ sẽ nhận bản chuyển tiếp qua nút cập nhật hiện có. Bạn cũng có thể nhờ agent:
-
-> Read ~/.config/herdr-app/AGENTS.md, then update my Pixel HQ layout to the latest version from herdr.dev/layouts/bnhan2710/pixel-hq. Overwriting my installed pixel-hq files is intended; keep my other layouts and mods.
-
-(Nhớ nói "update": agent không bao giờ ghi đè file có sẵn nếu bạn không bảo nó.) Sau đó thoát và mở lại Herdr một lần nếu cửa sổ chưa làm mới.
-
-Những gì cập nhật sẽ ghi đè và cách quay lại bản cũ nằm trong [UPDATE.md](UPDATE.md) (tiếng Anh).
-
 ## Giấy tờ trên bàn
 
 Khi context của agent đầy lên, một chồng giấy cao dần trên bàn của nó: cứ 10% thêm một tờ, quá 80% mấy tờ trên cùng ngả hồng (quá 95% chồng giấy rung). Cùng phần trăm đó cũng nuôi thanh HP (xem "Chỉ số HP và SP" ở trên). Rê chuột lên để xem phần trăm chính xác. **Bấm vào chồng giấy, rồi bấm lần nữa trong 6 giây**, Pixel HQ sẽ gửi cho agent lệnh `/compact`, vốn đã tự tóm tắt cuộc trò chuyện rồi thay lịch sử bằng bản tóm tắt. Chỉ làm khi agent đang rảnh: agent đang chạy sẽ báo "busy: wait for it", agent đang chờ bạn trả lời báo "answer it first". Lần bấm đầu chỉ lên cò và hiện lời nhắc trên biển tên.
@@ -146,10 +136,6 @@ Herdr không biết context của agent đầy bao nhiêu, nên mỗi agent có 
 ## OpenCode trong văn phòng
 
 Herdr chỉ coi một chương trình là agent khi nó báo trạng thái. Claude Code tự báo, OpenCode từ bản 2.0.29 cũng tự báo. OpenCode 1.x thì không, nên nếu không có gì hỗ trợ thì pane OpenCode 1.x chỉ có pet ở header mà không có bàn trong văn phòng. Lần đầu layout chạy, nếu máy có OpenCode, nó thêm một plugin nhỏ ([`opencode-status.js`](mods/company-agents/opencode-status.js)) vào thư mục plugin của OpenCode (`~/.config/opencode/plugins/`): trên 1.x plugin báo trạng thái, trên 2.x thì đứng yên. Cùng lần chạy đó, nó cũng thêm [`opencode-hp/`](mods/company-agents/opencode-hp/) vào đó, một TUI plugin (directory package) giữ thanh HP của bàn khớp với cửa sổ context trên cả 1.x lẫn 2.x; mọi TUI đang chạy tự nạp trong vài giây. Văn phòng hiện một dòng thông báo, bạn mở lại OpenCode một lần là OpenCode có bàn. Các plugin không bao giờ ghi đè file của người khác và chỉ làm một lần mỗi cái: xóa file plugin (hoặc thư mục plugin) là gỡ hẳn. Ngoại lệ duy nhất là bản plugin đầu tiên của chính Pixel HQ, bản mà OpenCode 2.x từ chối nạp ("1 plugin failed"): nếu còn bản đó, nó được thay một lần bằng bản hiện tại. Cách này chạy trên macOS và Linux; Windows được hỗ trợ qua PowerShell nhưng chưa được thử trên máy Windows thật, nếu OpenCode không hiện ở đó bạn hãy mở issue giúp mình.
-
-## Thông báo cập nhật
-
-Pixel HQ kiểm tra các bản phát hành công khai trên GitHub lúc khởi động và mỗi 6 giờ. Khi GitHub Release của một tag phiên bản được xuất bản, thanh trạng thái hiện bản cập nhật. Changelog dùng ghi chú phát hành của các phiên bản trong khoảng nâng cấp.
 
 ## Tuỳ biến theo ý bạn
 
