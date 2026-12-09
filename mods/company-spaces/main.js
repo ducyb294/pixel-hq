@@ -251,6 +251,7 @@ export default class Spaces extends View {
       const used = new Set(Object.values(this.git).filter(Boolean).map((g) => JSON.parse(g.repo)).filter(([on]) => !on).map(([, repo]) => repo));
       for (const repo of this.watching) if (!used.has(repo)) this.watching.delete(repo);
       this.refreshing = false;
+      this.shareCheckouts();
       cx.notify();
     });
   }
@@ -305,9 +306,21 @@ export default class Spaces extends View {
     });
   }
 
+  // Each space's checkout ("main", "linked", or null: no repo), for company-menu to
+  // show its worktree items at once. Spaces git has not answered for yet are left out.
+  shareCheckouts() {
+    const out = {};
+    for (const [id, k] of Object.entries(this.at)) {
+      const g = this.git[k];
+      if (g === undefined || (g === null && this.unsure.has(k))) continue;
+      out[id] = g ? (g.linked ? "linked" : "main") : null;
+    }
+    setShared("space.checkout", out);
+  }
+
   menu(w) {
     // A popup is as tall as its items; height is only the most.
-    openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: w.id } } });
+    openOverlay({ mod: "company-menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: w.id } } });
   }
 
   orderingDue(now) {
