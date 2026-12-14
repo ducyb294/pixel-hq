@@ -6,6 +6,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, machines, panes, agents, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout } from "herdr";
+import { spacesHeight } from "./height.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -708,12 +709,17 @@ export default class Spaces extends View {
     const sp = spaces();
     this.crew = new Map();
     for (const a of agents()) { if (!this.crew.has(a.space)) this.crew.set(a.space, []); this.crew.get(a.space).push(a); }
-    // The block is as tall as its floors, so the office below gets the rest (it scrolls past five floors).
+    // The block is as tall as its floors (it scrolls past five), until you drag it: then your height stays.
     if (!collapsed) {
       const lines = new Set([null, ...sp.map((x) => x.machine ?? null), ...this.machines.map((m) => m.name), ...Object.keys(this.reconnecting)]);
       const open = sp.filter((x) => !this.folded.has(x.machine ?? null)).length;
       const heads = [...lines].reduce((sum, m) => sum + (this.folded.has(m) ? 32 : 60), 0);
-      const want = Math.max(100, Math.min(380, 31 + open * (CARD + 2) + 20 + heads));
+      const fit = Math.max(100, Math.min(380, 31 + open * (CARD + 2) + 20 + heads));
+      const have = find(layout(), "spaces")?.size?.px;
+      const pinned = shared("pixel-hq.spacesPx");
+      const { pin, want } = spacesHeight({ have, seen: this.seenPx, applied: this.appliedPx, pinned, fit });
+      this.seenPx = have;
+      if (pin !== pinned) setShared("pixel-hq.spacesPx", pin);
       if (this.appliedPx !== want) { this.appliedPx = want; run("layout.resize", { id: "spaces", px: want }); }
     }
     const ids = new Set(sp.map(p => p.id));
